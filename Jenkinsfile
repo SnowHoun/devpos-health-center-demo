@@ -2,13 +2,13 @@ pipeline {
     agent any
 
     environment {
-        REGISTRY_URL = 'docker.io/snowhound2005'
-        IMAGE_NAME   = 'snowhound2005/health-centre:v1'
-        PATH = "C:\\Program Files\\Git\\bin;C:\\Program Files\\Git\\usr\\bin;${env.PATH}"
-        // Define explicit version tags
-        APP_VERSION  = 'v1.0'                                  // Major/Minor version
-        BUILD_TAG    = "${APP_VERSION}.${env.BUILD_NUMBER}"     // e.g., v1.0.42
-        GIT_COMMIT   = "${GIT_COMMIT.take(7)}"                  // Short commit SHA
+        REGISTRY_USER = 'snowhound2005'
+        IMAGE_NAME    = 'health-centre'
+        
+        // 2. Define clean version tags (No extra colons)
+        APP_VERSION   = 'v1.0'
+        BUILD_TAG     = "${APP_VERSION}.${env.BUILD_NUMBER}" // Produces: v1.0.9
+        GIT_COMMIT    = "${GIT_COMMIT.take(7)}"                 // Short commit SHA
     }
 
     stages {
@@ -22,7 +22,7 @@ pipeline {
             steps {
                 echo "Building image tag: ${BUILD_TAG}"
                 // Build with version tag AND git commit SHA
-                sh "docker build -t ${REGISTRY_URL}/${IMAGE_NAME}:${BUILD_TAG} -t ${REGISTRY_URL}/${IMAGE_NAME}:${GIT_COMMIT} ./nginx"
+                sh "docker build -t ${REGISTRY_USER}/${IMAGE_NAME}:${BUILD_TAG} -t ${REGISTRY_USER}/${IMAGE_NAME}:${GIT_COMMIT} ./nginx"
                 
                 // Also tag as latest for convenience in local dev
                 sh "docker tag ${REGISTRY_URL}/${IMAGE_NAME}:${BUILD_TAG} ${REGISTRY_URL}/${IMAGE_NAME}:latest"
