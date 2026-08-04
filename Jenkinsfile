@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         REGISTRY_URL = 'docker.io/snowhound2005'
-        IMAGE_NAME   = 'health-reverse-proxy'
+        IMAGE_NAME   = 'snowhound2005/health-centre:v1'
         
         // Define explicit version tags
         APP_VERSION  = 'v1.0'                                  // Major/Minor version
@@ -25,7 +25,7 @@ pipeline {
 
         stage('Push to Registry') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'docker-hub-credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                withCredentials([usernamePassword(credentialsId: 'docker-hub-credentials-2', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                     sh 'echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin'
                     
                     // Push versioned tags first, then latest
