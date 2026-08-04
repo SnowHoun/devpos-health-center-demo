@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="St. Jude Regional Health Centre - Providing World-Class Healthcare Services">
+    <title>St. Jude Regional Health Centre | Compassionate Care</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Top Info Bar -->
+    <div class="top-bar">
+        <div class="container top-bar-content">
+            <div class="contact-info">
+                <span>📞 Emergency: +256 800 111 999</span>
+                <span>✉️ Contact: care@stjudehealth.org</span>
+            </div>
+            <div class="bar-hours">
+                <span>⏰ 24/7 Emergency & OPD Services Available</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation -->
+    <header class="header">
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon">+</span> St. Jude Health Centre
+            </a>
+            <nav class="nav-links" id="navLinks">
+                <a href="#home">Home</a>
+                <a href="#services">Clinical Services</a>
+                <a href="#doctors">Specialists</a>
+                <a href="#appointment" class="btn-primary">Book Appointment</a>
+            </nav>
+            <div class="hamburger" id="hamburger">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container hero-content">
+            <h1>Advanced Medical Science, Human Compassion</h1>
+            <p>Providing comprehensive healthcare, emergency medicine, specialized surgical procedures, and diagnostic imaging for over two decades.</p>
+            <div class="hero-cta">
+                <a href="#appointment" class="btn-cta">Schedule Consultation</a>
+                <a href="#services" class="btn-secondary">Explore Departments</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Metric Banner -->
+    <section class="stats-banner">
+        <div class="container stats-grid">
+            <div class="stat-card">
+                <h3>50,000+</h3>
+                <p>Patients Treated Yearly</p>
+            </div>
+            <div class="stat-card">
+                <h3>120+</h3>
+                <p>Medical Specialists</p>
+            </div>
+            <div class="stat-card">
+                <h3>99.4%</h3>
+                <p>Patient Satisfaction Rate</p>
+            </div>
+            <div class="stat-card">
+                <h3>24/7</h3>
+                <p>ICU & Trauma Response</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Clinical Services -->
+    <section id="services" class="services">
+        <div class="container">
+            <div class="section-title">
+                <h2>Clinical Specializations</h2>
+                <p>Equipped with state-of-the-art diagnostic facilities and board-certified clinicians.</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">🫀</div>
+                    <h3>Cardiology</h3>
+                    <p>Comprehensive cardiac health evaluations, ECG, echocardiograms, and intervention plan management.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🧠</div>
+                    <h3>Neurology</h3>
+                    <p>Advanced diagnosis and management of neurological conditions, EEG, and stroke care units.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">👶</div>
+                    <h3>Pediatrics</h3>
+                    <p>Child development assessments, routine immunizations, and specialized pediatric acute care.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🦴</div>
+                    <h3>Orthopedics</h3>
+                    <p>Joint replacements, fracture clinic, sports medicine, and rehabilitation services.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🔬</div>
+                    <h3>Laboratory & Diagnostics</h3>
+                    <p>Automated clinical pathology, hematology, PCR testing, and digital radiology scanning.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🚑</div>
+                    <h3>Trauma & Emergency</h3>
+                    <p>24-hour rapid response team, triage facilities, and advanced life support ambulances.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Appointment Section -->
+    <section id="appointment" class="appointment-section">
+        <div class="container">
+            <div class="appointment-wrapper">
+                <div class="appointment-info">
+                    <h2>Book Your Clinical Visit</h2>
+                    <p>Select your department, preferred practitioner, and convenient date. Our triage team will confirm your appointment within 30 minutes.</p>
+                    <div class="info-item">📍 Main Campus: Plot 45 Medical Drive, Central Wing</div>
+                    <div class="info-item">📞 Direct Line: +256 414 000 111</div>
+                </div>
+                <form id="appointmentForm" class="appointment-form">
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" required placeholder="e.g. Jane Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" required placeholder="e.g. j.doe@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="department">Select Department</label>
+                        <select id="department" required>
+                            <option value="">Choose department...</option>
+                            <option value="cardiology">Cardiology</option>
+                            <option value="neurology">Neurology</option>
+                            <option value="pediatrics">Pediatrics</option>
+                            <option value="orthopedics">Orthopedics</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="date">Preferred Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Confirm Appointment Request</button>
+                    <div id="formResponse" class="form-response"></div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <p>&copy; 2026 St. Jude Regional Health Centre. All rights reserved.</p>
+            <p>Infrastructure Status: <span class="status-indicator">● Operational</span></p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

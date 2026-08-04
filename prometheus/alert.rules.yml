@@ -1,0 +1,29 @@
+groups:
+  - name: HealthCentreAlerts
+    rules:
+      - alert: HighCpuLoad
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High CPU Usage detected on {{ $labels.instance }}"
+          description: "CPU load has exceeded 80% threshold for more than 2 minutes."
+
+      - alert: ServiceInstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "Target instance {{ $labels.instance }} is unreachable"
+          description: "Scrape target {{ $labels.instance }} of job {{ $labels.job }} has been down for 1 minute."
+
+      - alert: NginxHighHttpRequests
+        expr: rate(nginx_http_requests_total[1m]) > 1000
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Traffic spike detected on Reverse Proxy"
+          description: "Nginx requests rate is over 1000 req/sec."

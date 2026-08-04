@@ -1,0 +1,114 @@
+version: '3.8'
+
+networks:
+  health_net:
+    driver: overlay
+    attachable: true
+
+volumes:
+  prometheus_data:
+  grafana_data:
+
+services:
+  # Web Application
+  web_app:
+    image: snowhound2005/health-centre:v1
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+    networks:
+      - health_net
+    deploy:
+      replicas: 3
+      restart_policy:
+        condition: on-failure
+
+  # Reverse Proxy
+  reverse_proxy:
+    image: ${REGISTRY_URL:-snowhound2005}/health-reverse-proxy:${IMAGE_TAG:-latest}
+    ports:
+      - "80:80"
+    networks:
+      - health_net
+    deploy:
+      replicas: 2
+      update_config:
+        order: start-first
+        failure_action: rollback
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+
+  # Nginx Prometheus Exporter
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.1.0
+    command:
+      - -nginx.scrape-uri=http://reverse_proxy:80/stub_status
+    networks:
+      - health_net
+    deploy:
+      replicas: 1
+
+  # Node Exporter for OS/Host Metrics
+  node-exporter:
+    image: prom/node-exporter:v1.7.0
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.ignored-mount-points=^/(sys|proc|dev|host|etc)($$|/)'
+    networks:
+      - health_net
+    deploy:
+      mode: global
+
+  # cAdvisor for Container Level Metrics
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.47.2
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:rw
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      - health_net
+    deploy:
+      mode: global
+
+  # Prometheus TSDB
+  prometheus:
+    image: prom/prometheus:v2.50.1
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alert.rules.yml:/etc/prometheus/alert.rules.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'
+    ports:
+      - "9090:9090"
+    networks:
+      - health_net
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+
+  # Grafana Visualization Tool
+  grafana:
+    image: grafana/grafana:10.3.3
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=HealthDevOps2026!
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - health_net
+    deploy:
+      replicas: 1
