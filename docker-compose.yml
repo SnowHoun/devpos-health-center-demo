@@ -24,7 +24,7 @@ services:
 
   # Reverse Proxy
   reverse_proxy:
-    image: ${REGISTRY_URL:-snowhound2005}/health-reverse-proxy:${IMAGE_TAG:-latest}
+    image: ${REGISTRY_USER:-snowhound2005}/health-reverse-proxy:${IMAGE_TAG:-latest}
     ports:
       - "80:80"
     networks:
