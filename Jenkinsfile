@@ -4,7 +4,7 @@ pipeline {
     environment {
         REGISTRY_URL = 'docker.io/snowhound2005'
         IMAGE_NAME   = 'snowhound2005/health-centre:v1'
-        
+        PATH = "C:\\Program Files\\Git\\bin;C:\\Program Files\\Git\\usr\\bin;${env.PATH}"
         // Define explicit version tags
         APP_VERSION  = 'v1.0'                                  // Major/Minor version
         BUILD_TAG    = "${APP_VERSION}.${env.BUILD_NUMBER}"     // e.g., v1.0.42
@@ -12,6 +12,12 @@ pipeline {
     }
 
     stages {
+        stage('Test Shell') {
+            steps {
+                // Now 'sh' steps will resolve successfully on Windows
+                sh 'docker --version'
+            }
+        }
         stage('Build Docker Images') {
             steps {
                 echo "Building image tag: ${BUILD_TAG}"
