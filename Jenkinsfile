@@ -55,7 +55,7 @@ pipeline {
         stage('Deploy to Docker Swarm Cluster') {
             steps {
                 echo "Deploying version ${BUILD_TAG} to Docker Swarm..."
-                sh "IMAGE_TAG=${BUILD_TAG} docker stack deploy --compose-file docker-stack.yml health_centre --with-registry-auth"
+                sh "IMAGE_TAG=${BUILD_TAG} docker stack deploy --compose-file docker-compose.yml health_centre --with-registry-auth"
             }
         }
     }
