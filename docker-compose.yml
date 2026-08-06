@@ -10,11 +10,9 @@ volumes:
   grafana_data:
 
 services:
-  # Web Application
+  # Web Application (Now using built image!)
   web_app:
-    image: snowhound2005/health-centre:v1
-    volumes:
-      - ./web:/usr/share/nginx/html:ro
+    image: snowhound2005/health-centre-app:V1
     networks:
       - health_net
     deploy:
@@ -24,17 +22,13 @@ services:
 
   # Reverse Proxy
   reverse_proxy:
-    image: ${REGISTRY_USER:-snowhound2005}/health-reverse-proxy:${IMAGE_TAG:-latest}
+    image: snowhound2005/health-centre:v1
     ports:
       - "80:80"
     networks:
       - health_net
     deploy:
       replicas: 2
-      update_config:
-        order: start-first
-        failure_action: rollback
-        delay: 10s
       restart_policy:
         condition: on-failure
 
@@ -48,7 +42,7 @@ services:
     deploy:
       replicas: 1
 
-  # Node Exporter for OS/Host Metrics
+  # Node Exporter for Host Metrics
   node-exporter:
     image: prom/node-exporter:v1.7.0
     volumes:
@@ -64,7 +58,7 @@ services:
     deploy:
       mode: global
 
-  # cAdvisor for Container Level Metrics
+  # cAdvisor for Container Metrics
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.47.2
     volumes:
@@ -77,7 +71,7 @@ services:
     deploy:
       mode: global
 
-  # Prometheus TSDB
+  # Prometheus
   prometheus:
     image: prom/prometheus:v2.50.1
     volumes:
@@ -98,7 +92,7 @@ services:
         constraints:
           - node.role == manager
 
-  # Grafana Visualization Tool
+  # Grafana
   grafana:
     image: grafana/grafana:10.3.3
     ports:

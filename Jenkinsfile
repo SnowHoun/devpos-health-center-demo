@@ -2,52 +2,50 @@ pipeline {
     agent any
 
     environment {
-        // Defined consistently as REGISTRY_USER
         REGISTRY_USER = 'snowhound2005'
-        IMAGE_NAME    = 'health-centre'
+        WEB_IMAGE     = 'health-centre-app'
+        PROXY_IMAGE   = 'health-reverse-proxy'
         APP_VERSION   = 'v1.0'
-        
-        // Build tag e.g., v1.0.9
         BUILD_TAG     = "${APP_VERSION}.${env.BUILD_NUMBER}"
     }
 
     stages {
-        stage('Initialize & Set Variables') {
+        stage('Initialize Variables') {
             steps {
                 script {
-                    // Safely extract short Git SHA (fallback to 'latest' if commit is missing)
                     env.SHORT_COMMIT = env.GIT_COMMIT ? env.GIT_COMMIT.take(7) : 'latest'
                 }
             }
         }
 
-        stage('Test Shell') {
-            steps {
-                sh 'docker --version'
-            }
-        }
-
         stage('Build Docker Images') {
             steps {
-                echo "Building image tag: ${BUILD_TAG}"
-                
-                // Build and tag using REGISTRY_USER consistently
-                sh "docker build -t ${REGISTRY_USER}/${IMAGE_NAME}:${BUILD_TAG} -t ${REGISTRY_USER}/${IMAGE_NAME}:${SHORT_COMMIT} ./nginx"
-                
-                // Tag as latest for local convenience
-                sh "docker tag ${REGISTRY_USER}/${IMAGE_NAME}:${BUILD_TAG} ${REGISTRY_USER}/${IMAGE_NAME}:latest"
+                echo "Building images for version: ${BUILD_TAG}"
+
+                // 1. Build Web Application Image
+                sh "docker build -t ${REGISTRY_USER}/${WEB_IMAGE}:${BUILD_TAG} -t ${REGISTRY_USER}/${WEB_IMAGE}:${SHORT_COMMIT} ./web"
+                sh "docker tag ${REGISTRY_USER}/${WEB_IMAGE}:${BUILD_TAG} ${REGISTRY_USER}/${WEB_IMAGE}:latest"
+
+                // 2. Build Reverse Proxy Image
+                sh "docker build -t ${REGISTRY_USER}/${PROXY_IMAGE}:${BUILD_TAG} -t ${REGISTRY_USER}/${PROXY_IMAGE}:${SHORT_COMMIT} ./nginx"
+                sh "docker tag ${REGISTRY_USER}/${PROXY_IMAGE}:${BUILD_TAG} ${REGISTRY_USER}/${PROXY_IMAGE}:latest"
             }
         }
 
-        stage('Push to Registry') {
+        stage('Push to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'docker-hub-credentials-2', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                     sh 'echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin'
-                    
-                    // Push all version tags
-                    sh "docker push ${REGISTRY_USER}/${IMAGE_NAME}:${BUILD_TAG}"
-                    sh "docker push ${REGISTRY_USER}/${IMAGE_NAME}:${SHORT_COMMIT}"
-                    sh "docker push ${REGISTRY_USER}/${IMAGE_NAME}:latest"
+
+                    // Push Web App Images
+                    sh "docker push ${REGISTRY_USER}/${WEB_IMAGE}:${BUILD_TAG}"
+                    sh "docker push ${REGISTRY_USER}/${WEB_IMAGE}:${SHORT_COMMIT}"
+                    sh "docker push ${REGISTRY_USER}/${WEB_IMAGE}:latest"
+
+                    // Push Reverse Proxy Images
+                    sh "docker push ${REGISTRY_USER}/${PROXY_IMAGE}:${BUILD_TAG}"
+                    sh "docker push ${REGISTRY_USER}/${PROXY_IMAGE}:${SHORT_COMMIT}"
+                    sh "docker push ${REGISTRY_USER}/${PROXY_IMAGE}:latest"
                 }
             }
         }
@@ -55,14 +53,17 @@ pipeline {
         stage('Deploy to Docker Swarm Cluster') {
             steps {
                 echo "Deploying version ${BUILD_TAG} to Docker Swarm..."
-                sh "IMAGE_TAG=${BUILD_TAG} docker stack deploy --compose-file docker-compose.yml health_centre --with-registry-auth"
+                sh """
+                    export REGISTRY_USER=${REGISTRY_USER}
+                    export IMAGE_TAG=${BUILD_TAG}
+                    docker stack deploy --compose-file docker-compose.yml health_centre --with-registry-auth
+                """
             }
         }
     }
 
     post {
         always {
-            // Clean up session credential state
             sh 'docker logout'
         }
     }
