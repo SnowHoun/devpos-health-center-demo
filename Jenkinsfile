@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         REGISTRY_USER = 'snowhound2005'
-        WEB_IMAGE     = 'health-web-app'
+        WEB_IMAGE     = 'health-centre-app'
         PROXY_IMAGE   = 'health-reverse-proxy'
         
         // Explicitly defining your version tag as V1
@@ -14,49 +14,48 @@ pipeline {
         stage('Initialize Variables') {
             steps {
                 script {
-                    // Generates short git commit hash or defaults to V1-local
                     env.SHORT_COMMIT = env.GIT_COMMIT ? "V1-${env.GIT_COMMIT.take(7)}" : 'V1'
                     echo "Deploying Health Centre Stack with Version Tag: ${env.IMAGE_TAG}"
                 }
             }
         }
 
-        // Speed Optimization: Parallelize image builds
+        // Speed Optimization: Parallelize image builds using Declarative syntax
         stage('Build Docker Images (Parallel)') {
             parallel {
                 stage('Build Web Application') {
                     steps {
                         echo "Building ${WEB_IMAGE}:${IMAGE_TAG}..."
-                        // Docker caching enabled; tags both V1 and short commit
                         sh "docker build -t ${REGISTRY_USER}/${WEB_IMAGE}:${IMAGE_TAG} -t ${REGISTRY_USER}/${WEB_IMAGE}:${SHORT_COMMIT} ./web"
                     }
                 }
                 stage('Build Reverse Proxy') {
                     steps {
                         echo "Building ${PROXY_IMAGE}:${IMAGE_TAG}..."
-                        // Docker caching enabled; tags both V1 and short commit
                         sh "docker build -t ${REGISTRY_USER}/${PROXY_IMAGE}:${IMAGE_TAG} -t ${REGISTRY_USER}/${PROXY_IMAGE}:${SHORT_COMMIT} ./nginx"
                     }
                 }
             }
         }
 
-        // Speed Optimization: Parallelize pushing to Docker Hub
+        // Speed Optimization: Parallelize pushing to Docker Hub inside a script block
         stage('Push Images to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'docker-hub-credentials-2', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                     sh 'echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin'
                     
-                    parallel(
-                        'Push Web App': {
-                            sh "docker push ${REGISTRY_USER}/${WEB_IMAGE}:${IMAGE_TAG}"
-                            sh "docker push ${REGISTRY_USER}/${WEB_IMAGE}:${SHORT_COMMIT}"
-                        },
-                        'Push Reverse Proxy': {
-                            sh "docker push ${REGISTRY_USER}/${PROXY_IMAGE}:${IMAGE_TAG}"
-                            sh "docker push ${REGISTRY_USER}/${PROXY_IMAGE}:${SHORT_COMMIT}"
-                        }
-                    )
+                    script {
+                        parallel(
+                            'Push Web App': {
+                                sh "docker push ${REGISTRY_USER}/${WEB_IMAGE}:${IMAGE_TAG}"
+                                sh "docker push ${REGISTRY_USER}/${WEB_IMAGE}:${SHORT_COMMIT}"
+                            },
+                            'Push Reverse Proxy': {
+                                sh "docker push ${REGISTRY_USER}/${PROXY_IMAGE}:${IMAGE_TAG}"
+                                sh "docker push ${REGISTRY_USER}/${PROXY_IMAGE}:${SHORT_COMMIT}"
+                            }
+                        )
+                    }
                 }
             }
         }
